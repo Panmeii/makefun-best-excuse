@@ -83,5 +83,13 @@ if (!/report/.test(text) || !/laptop/.test(text)) {
   fail("entry lost its subject: no report or laptop in the line");
 }
 
+// 9. Parent revision: SHA-256 digest agreement (independent of string
+// equality above) — proves the bytes on disk are exactly the intended line.
+import { createHash } from "node:crypto";
+const digest = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+if (digest(text) !== digest(EXCUSE)) {
+  fail("SHA-256 of entry.txt does not match the intended excuse");
+}
+
 console.log(`wrote ${outPath} (${text.length} chars, 1 sentence)`);
 console.log(text);
